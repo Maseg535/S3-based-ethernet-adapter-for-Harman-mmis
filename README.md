@@ -2,66 +2,85 @@
 
 [Русский](#русский) · [English](#english)
 
-This public repository is the **binary and documentation distribution** for an ESP32-S3 USB Ethernet adapter project. It intentionally contains no source code.
+This public repository contains firmware binaries and documentation only; it does not publish source code.
 
 ## Русский
 
-### О проекте
+Экспериментальный USB Ethernet адаптер на ESP32-S3 с Wi-Fi и BLE управлением. **Совместимость именно с Harman MMIS пока не подтверждена аппаратно.** Успешная USB enumeration и совпадение VID/PID не доказывают работу IP-сервисов головного устройства.
 
-Прошивка предназначена для экспериментов с беспроводным Ethernet адаптером на ESP32-S3 и головными устройствами Harman MMIS. Она предоставляет USB Ethernet эмуляцию, Wi-Fi и BLE консоль для локальной настройки и диагностики.
+### Что умеет эта сборка
 
-**Совместимость с Harman MMIS пока не подтверждена аппаратно.** Совпадение USB VID/PID и успешная USB enumeration сами по себе не доказывают работу сетевых сервисов. До отдельного аппаратного тестирования устройство следует считать экспериментальным.
+- Четыре переключаемых USB Ethernet профиля: ASIX AX88172, AX88772, Netgear FA-120 и D-Link DUB-E100 B1.
+- USB Ethernet транспорт, Wi-Fi и локальная маршрутизация/NAPT.
+- BLE Nordic UART Service с текстовой консолью, диагностикой и настройками.
+- BLE pairing со строгой аутентификацией и физическим подтверждением через BOOT.
+- Локальные веб-страницы только для диагностики соединения: Overview, USB/Ethernet, Network, BLE и Connection events. Веб Telnet, веб FTP и веб-формы credentials/config в этой сборке отключены.
+- Telnet через BLE-консоль и FTP через внешнее приложение остаются доступными; веб-клиент FTP в этот вариант не входит.
+- Публичная сборка не содержит встроенных CIC credentials и отключённого BLE pairing.
 
-### Функции запланированной публичной сборки
+### Бинарники
 
-- Одна прошивка с четырьмя переключаемыми USB Ethernet профилями: ASIX AX88172, AX88772, Netgear FA-120 и D-Link DUB-E100 B1.
-- USB Ethernet транспорт с ограниченными очередями.
-- Локальная Wi-Fi сеть; настройки IP и маршрутизации меняются через BLE.
-- Nordic UART Service (NUS) с текстовой консолью и диагностикой.
-- BLE pairing с физическим разрешением через BOOT и строгой аутентификацией.
-- Веб-страницы только для подключения: dashboard, проверка сети и сведения об устройстве. В этом варианте нет Web Telnet и Web FTP.
-- Настройки сохраняются в NVS; BLE остаётся каналом восстановления при проблемах с Wi-Fi.
+| Плата | App-only BIN | Размер | SHA-256 | Merged BIN | Размер | SHA-256 |
+|---|---|---:|---|---|---:|---|
+| Waveshare S3 Zero, 4 MB Flash / 2 MB Quad PSRAM | [Скачать](firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-app.bin) | 1,133,808 B | `2ff26b9ea0529b52951c136cb471d27341d275d546f6b3f2fd4d2682d8e3b1dc` | [Скачать](firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-merged.bin) | 1,199,344 B | `cbc11dab5b8ccd13ffb62b5448c6ef0e2d129ea4f08793b5dfa2c301a7e3add0` |
+| ESP32-S3 N16R8, 16 MB Flash / 8 MB Octal PSRAM | [Скачать](firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-app.bin) | 1,138,128 B | `c0ab7565bc5283d48b1fbb635d35d4124248c8f0c1cb40de97c8850700056d45` | [Скачать](firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-merged.bin) | 1,203,664 B | `6fc195e2c544df380677e5f1c3e36aee79cac46d69bf18b62c20c515ea3830a0` |
+
+Все четыре файла собраны из source revision [`34269d0`](https://github.com/Maseg535/S3-usb-ethernet-emu-for-cic/commit/34269d07c867a56cb3179ea678489da72f23a872) и прошли SHA256-проверку в CI [run 52723226014](https://github.com/Maseg535/S3-usb-ethernet-emu-for-cic/actions/runs/52723226014). CI проверяет воспроизводимую сборку и host-тесты, но не подтверждает аппаратную совместимость с Harman MMIS.
+
+Проверить все опубликованные файлы из корня репозитория:
+
+```sh
+sha256sum -c SHA256SUMS
+```
 
 ### Прошивка
 
-Публичный безопасный бинарник connection-only ещё не приложен. Текущие доступные app-only файлы являются приватными лабораторными сборками с отключённой строгой BLE-защитой и встроенными профилями CIC. Они намеренно не публикуются здесь. GitHub Actions для новой безопасной конфигурации сейчас завершается до старта шагов runner и не создаёт firmware artifacts.
+- **Обновление приложения:** прошить App-only BIN с offset `0x10000`. Существующие bootloader, partition table и NVS сохраняются.
+- **Чистая установка:** прошить Merged BIN с offset `0x0`. Этот образ содержит bootloader и partition table, поэтому NVS и bonding могут быть очищены.
+- После прошивки настройте устройство через BLE NUS. AP по умолчанию требует настройки пароля через BLE; веб-интерфейс для изменения конфигурации намеренно отключён.
+- Перед подключением к MMIS проверьте enumeration, USB profile, IP-параметры и BLE связь на лабораторном стенде.
 
-После получения проверенной сборки в этом репозитории появятся прямые файлы `.bin` для Waveshare ESP32-S3 Zero (4 MB Flash, 2 MB Quad PSRAM) и ESP32-S3 N16R8 (16 MB Flash, 8 MB Octal PSRAM), а также SHA-256 и инструкции. Бинарник приложения обычно прошивается с offset `0x10000`; merged BIN — с `0x0`. Для обновления приложения с сохранением NVS используйте app-only образ и существующую partition table. Для чистой установки merged BIN может стереть NVS.
+Профили USB содержат исторические идентификаторы совместимости; не все варианты проверены на физическом MMIS. Настраиваемые USB identity и сетевые параметры не означают автоматическую совместимость.
 
-### Использование и поддержка
+### Поддержка и лицензия
 
-Репозиторий содержит только бинарники и описание. Не используйте тестовую сборку на публичной или недоверенной сети и не считайте её доказательством совместимости с автомобилем.
+Сообщайте об ошибках и предлагайте сотрудничество через [GitHub Issues](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/issues) или по email владельца из его GitHub профиля.
 
-Вопросы, сообщения об ошибках и предложения по сотрудничеству — через [GitHub Issues](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/issues) или по адресу электронной почты владельца, указанному в его GitHub профиле.
-
-Лицензия: [PolyForm Noncommercial 1.0.0](LICENSE.md). Для некоммерческого использования и включения в некоммерческие проекты сохраняйте указание авторства и ссылку на этот репозиторий. Для коммерческого использования требуется отдельное разрешение автора.
+Лицензия — [PolyForm Noncommercial 1.0.0](LICENSE.md): разрешено некоммерческое личное использование и встраивание в некоммерческие проекты с сохранением обязательного указания авторства и ссылки на репозиторий. Для коммерческого использования нужно отдельное разрешение.
 
 ## English
 
-### About
+Experimental ESP32-S3 USB Ethernet adapter firmware with Wi-Fi and BLE control. **Hardware compatibility with Harman MMIS has not yet been confirmed.** USB enumeration or a matching VID/PID does not establish that the head unit's IP services work.
 
-This repository is the **binary and documentation distribution** for an ESP32-S3 wireless USB Ethernet adapter project. It intentionally contains no source code.
+### Features in this build
 
-The firmware is intended for experiments with Harman MMIS head units. **Hardware compatibility with Harman MMIS has not yet been confirmed.** Matching a USB VID/PID or enumerating successfully does not prove that network services work. Treat the device as experimental until it passes a dedicated hardware test.
+- Four selectable USB Ethernet profiles: ASIX AX88172, AX88772, Netgear FA-120, and D-Link DUB-E100 B1.
+- USB Ethernet transport, Wi-Fi, local routing and NAPT.
+- BLE Nordic UART Service text console, diagnostics, and configuration.
+- Strict BLE pairing with physical BOOT confirmation.
+- Local read-only connection pages: Overview, USB/Ethernet, Network, BLE, and Connection events. Web Telnet, Web FTP, and web credential/configuration forms are disabled.
+- Telnet through the BLE console and FTP through an external client remain available; the browser FTP client is not part of this build.
+- No built-in CIC credentials; open BLE access is disabled.
 
-### Planned public build features
+### Firmware files
 
-- One firmware with four selectable USB Ethernet profiles: ASIX AX88172, AX88772, Netgear FA-120, and D-Link DUB-E100 B1.
-- USB Ethernet transport with bounded queues.
-- Local Wi-Fi networking, configured through BLE.
-- Nordic UART Service (NUS) text console and diagnostics.
-- BLE pairing with physical BOOT authorization and strict authentication.
-- Connection-only web pages: dashboard, network checks, and device information. No Web Telnet or Web FTP in this variant.
-- NVS configuration storage; BLE remains available for recovery when Wi-Fi is misconfigured.
+The table above lists direct app-only and merged BIN downloads for Waveshare ESP32-S3 Zero and ESP32-S3 N16R8. All four were built from source revision [`34269d0`](https://github.com/Maseg535/S3-usb-ethernet-emu-for-cic/commit/34269d07c867a56cb3179ea678489da72f23a872). CI run [52723226014](https://github.com/Maseg535/S3-usb-ethernet-emu-for-cic/actions/runs/52723226014) passed host tests and all board/web-variant builds. This does not confirm physical Harman MMIS compatibility.
 
-### Firmware downloads
+Verify downloads from the repository root:
 
-The public-safe connection-only firmware binary is not attached yet. The currently available app-only files are private lab builds with strict BLE protections disabled and built-in CIC credential profiles. They are intentionally withheld. GitHub Actions for the new safe configuration currently exits before runner steps start, so it has not produced firmware artifacts.
+```sh
+sha256sum -c SHA256SUMS
+```
 
-Once a verified build is available, this repository will contain direct `.bin` files for Waveshare ESP32-S3 Zero (4 MB Flash, 2 MB Quad PSRAM) and ESP32-S3 N16R8 (16 MB Flash, 8 MB Octal PSRAM), plus SHA-256 checksums and flashing instructions. The application-only image normally uses offset `0x10000`; a merged image uses `0x0`. Use app-only firmware with the existing partition table to preserve NVS. A merged image may erase NVS during a clean installation.
+### Flashing
 
-### Contact
+- **Application update:** flash the App-only BIN at offset `0x10000`; the existing bootloader, partition table, and NVS remain in place.
+- **Fresh install:** flash the Merged BIN at offset `0x0`. It includes the bootloader and partition table, so NVS and BLE bonds may be erased.
+- Configure the device through BLE NUS after flashing. The AP password must be set through BLE; web configuration is disabled in this variant.
+- Verify enumeration, USB profile, IP settings, and BLE on a bench before connecting to an MMIS.
 
-Use [GitHub Issues](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/issues) for questions, bug reports, or collaboration proposals, or contact the owner at the email address listed on their GitHub profile.
+USB profile IDs are historical compatibility references, and not every profile has been physically tested with MMIS. Configurable USB identity and network settings do not guarantee compatibility.
 
-License: [PolyForm Noncommercial 1.0.0](LICENSE.md). Noncommercial use and embedding in noncommercial projects are permitted under the license; retain attribution and a link to this repository. Commercial use requires a separate grant from the licensor.
+For issues and collaboration proposals, use [GitHub Issues](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/issues) or the owner's email address listed on their GitHub profile.
+
+License: [PolyForm Noncommercial 1.0.0](LICENSE.md). Personal noncommercial use and embedding in noncommercial projects are permitted with the required attribution and repository link. Commercial use requires separate permission.

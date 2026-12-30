@@ -1,0 +1,4 @@
+2ff26b9ea0529b52951c136cb471d27341d275d546f6b3f2fd4d2682d8e3b1dc  firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-app.bin
+cbc11dab5b8ccd13ffb62b5448c6ef0e2d129ea4f08793b5dfa2c301a7e3add0  firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-merged.bin
+c0ab7565bc5283d48b1fbb635d35d4124248c8f0c1cb40de97c8850700056d45  firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-app.bin
+6fc195e2c544df380677e5f1c3e36aee79cac46d69bf18b62c20c515ea3830a0  firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-merged.bin
