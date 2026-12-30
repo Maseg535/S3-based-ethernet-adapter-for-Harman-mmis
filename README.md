@@ -6,7 +6,7 @@ This public repository contains firmware binaries and documentation only; it doe
 
 ## Русский
 
-Экспериментальный USB Ethernet адаптер на ESP32-S3 с Wi-Fi и BLE управлением. **Совместимость именно с Harman MMIS пока не подтверждена аппаратно.** Успешная USB enumeration и совпадение VID/PID не доказывают работу IP-сервисов головного устройства.
+Экспериментальный USB Ethernet адаптер на ESP32-S3 с Wi-Fi и BLE управлением. **Проверено в машине:** более ранняя сборка этой прошивки на плате Waveshare ESP32-S3 Zero работала с BMW CIC High в E90 (профиль D-Link DUB-E100 B1, сеть по USB в обе стороны, вход в Telnet через BLE-консоль). **Именно опубликованная здесь сборка в машине ещё не проверялась**, как и остальные USB-профили, плата N16R8 и другие головные устройства Harman.
 
 ### Что умеет эта сборка
 
@@ -25,7 +25,7 @@ This public repository contains firmware binaries and documentation only; it doe
 | Waveshare S3 Zero, 4 MB Flash / 2 MB Quad PSRAM | [Скачать](firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-app.bin) | 1,133,808 B | `2ff26b9ea0529b52951c136cb471d27341d275d546f6b3f2fd4d2682d8e3b1dc` | [Скачать](firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-merged.bin) | 1,199,344 B | `cbc11dab5b8ccd13ffb62b5448c6ef0e2d129ea4f08793b5dfa2c301a7e3add0` |
 | ESP32-S3 N16R8, 16 MB Flash / 8 MB Octal PSRAM | [Скачать](firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-app.bin) | 1,138,128 B | `c0ab7565bc5283d48b1fbb635d35d4124248c8f0c1cb40de97c8850700056d45` | [Скачать](firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-merged.bin) | 1,203,664 B | `6fc195e2c544df380677e5f1c3e36aee79cac46d69bf18b62c20c515ea3830a0` |
 
-Все четыре файла собраны из source revision [`34269d0`](https://github.com/Maseg535/S3-usb-ethernet-emu-for-cic/commit/34269d07c867a56cb3179ea678489da72f23a872) и прошли SHA256-проверку в CI [run 52723226014](https://github.com/Maseg535/S3-usb-ethernet-emu-for-cic/actions/runs/52723226014). CI проверяет воспроизводимую сборку и host-тесты, но не подтверждает аппаратную совместимость с Harman MMIS.
+Все четыре файла собраны из source revision `34269d0` (private repository) и прошли SHA256-проверку в закрытой CI. CI проверяет воспроизводимую сборку и host-тесты, но не заменяет проверку в машине.
 
 Проверить все опубликованные файлы из корня репозитория:
 
@@ -50,7 +50,7 @@ sha256sum -c SHA256SUMS
 
 ## English
 
-Experimental ESP32-S3 USB Ethernet adapter firmware with Wi-Fi and BLE control. **Hardware compatibility with Harman MMIS has not yet been confirmed.** USB enumeration or a matching VID/PID does not establish that the head unit's IP services work.
+Experimental ESP32-S3 USB Ethernet adapter firmware with Wi-Fi and BLE control. **Tested in a car:** an earlier build of this firmware on a Waveshare ESP32-S3 Zero worked with the BMW CIC High in an E90 (D-Link DUB-E100 B1 profile, USB network traffic in both directions, Telnet login through the BLE console). **The exact build published here has not been tested in a car yet**, nor have the other USB profiles, the N16R8 board or other Harman head units.
 
 ### Features in this build
 
@@ -64,7 +64,7 @@ Experimental ESP32-S3 USB Ethernet adapter firmware with Wi-Fi and BLE control. 
 
 ### Firmware files
 
-The table above lists direct app-only and merged BIN downloads for Waveshare ESP32-S3 Zero and ESP32-S3 N16R8. All four were built from source revision [`34269d0`](https://github.com/Maseg535/S3-usb-ethernet-emu-for-cic/commit/34269d07c867a56cb3179ea678489da72f23a872). CI run [52723226014](https://github.com/Maseg535/S3-usb-ethernet-emu-for-cic/actions/runs/52723226014) passed host tests and all board/web-variant builds. This does not confirm physical Harman MMIS compatibility.
+The table above lists direct app-only and merged BIN downloads for Waveshare ESP32-S3 Zero and ESP32-S3 N16R8. All four were built from source revision `34269d0` (private repository). Our private CI passed host tests and all board/web-variant builds. This does not replace a test in a car.
 
 Verify downloads from the repository root:
 
