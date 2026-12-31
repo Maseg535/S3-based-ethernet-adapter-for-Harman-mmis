@@ -42,6 +42,13 @@ sha256sum -c SHA256SUMS
 
 Профили USB содержат исторические идентификаторы совместимости; не все варианты проверены на физическом MMIS. Настраиваемые USB identity и сетевые параметры не означают автоматическую совместимость.
 
+### Другие наши открытые проекты
+
+- [eseries-cic-plugins-project](https://github.com/Maseg535/eseries-cic-plugins-project): Bluetooth, Android Auto, виджеты и стили карты для головного устройства BMW CIC, установка с флешки. Бета, есть [страница проекта](https://maseg535.github.io/eseries-cic-plugins-project/)
+- [E90-and-e8x-DBC-mega-merge-project](https://github.com/Maseg535/E90-and-e8x-DBC-mega-merge-project): DBC-файл с сообщениями CAN для E90, E8x и E9x и [таблица с поиском](https://maseg535.github.io/E90-and-e8x-DBC-mega-merge-project/can_ids_reference.html)
+- [c64x-emu](https://github.com/Maseg535/c64x-emu): симулятор сигнального процессора Texas Instruments C64x на C, с моделью DM642
+- [pico2w-btstack-spp-notes](https://github.com/Maseg535/pico2w-btstack-spp-notes): практические заметки о Bluetooth Classic SPP на Raspberry Pi Pico 2 W
+
 ### Поддержка и лицензия
 
 Сообщайте об ошибках и предлагайте сотрудничество через [GitHub Issues](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/issues) или по email владельца из его GitHub профиля.
@@ -80,6 +87,15 @@ sha256sum -c SHA256SUMS
 - Verify enumeration, USB profile, IP settings, and BLE on a bench before connecting to an MMIS.
 
 USB profile IDs are historical compatibility references, and not every profile has been physically tested with MMIS. Configurable USB identity and network settings do not guarantee compatibility.
+
+### Our other public projects
+
+- [eseries-cic-plugins-project](https://github.com/Maseg535/eseries-cic-plugins-project): Bluetooth, Android Auto, widgets and map styles for the BMW CIC head unit, installed from a USB stick. Beta, with a [project page](https://maseg535.github.io/eseries-cic-plugins-project/)
+- [E90-and-e8x-DBC-mega-merge-project](https://github.com/Maseg535/E90-and-e8x-DBC-mega-merge-project): DBC file with the CAN messages of E90, E8x and E9x, and a [table to search in](https://maseg535.github.io/E90-and-e8x-DBC-mega-merge-project/can_ids_reference.html)
+- [c64x-emu](https://github.com/Maseg535/c64x-emu): simulator of the Texas Instruments C64x signal processor in C, with a model of the DM642
+- [pico2w-btstack-spp-notes](https://github.com/Maseg535/pico2w-btstack-spp-notes): practical notes on Bluetooth Classic SPP with the Raspberry Pi Pico 2 W
+
+### Support and license
 
 For issues and collaboration proposals, use [GitHub Issues](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/issues) or the owner's email address listed on their GitHub profile.
 
