@@ -63,9 +63,9 @@ sha256sum -c SHA256SUMS
 
 ### Поддержка и лицензия
 
-Сообщайте об ошибках и предлагайте сотрудничество через [GitHub Issues](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/issues) или по email владельца из его GitHub профиля.
+Сообщайте об ошибках и предлагайте сотрудничество через [GitHub Issues](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/issues).
 
-Лицензия — [PolyForm Noncommercial 1.0.0](LICENSE.md): разрешено некоммерческое личное использование и встраивание в некоммерческие проекты с сохранением обязательного указания авторства и ссылки на репозиторий. Для коммерческого использования нужно отдельное разрешение.
+Лицензия — [PolyForm Noncommercial 1.0.0](LICENSE.md): разрешено некоммерческое личное использование и встраивание в некоммерческие проекты с сохранением обязательного указания авторства и ссылки на репозиторий. Для коммерческого использования нужно отдельное разрешение. Чужие библиотеки в прошивке остаются под своими лицензиями: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## English
 
@@ -109,6 +109,6 @@ USB profile IDs are historical compatibility references, and not every profile h
 
 ### Support and license
 
-For issues and collaboration proposals, use [GitHub Issues](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/issues) or the owner's email address listed on their GitHub profile.
+For issues and collaboration proposals, use [GitHub Issues](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/issues).
 
-License: [PolyForm Noncommercial 1.0.0](LICENSE.md). Personal noncommercial use and embedding in noncommercial projects are permitted with the required attribution and repository link. Commercial use requires separate permission.
+License: [PolyForm Noncommercial 1.0.0](LICENSE.md). Personal noncommercial use and embedding in noncommercial projects are permitted with the required attribution and repository link. Commercial use requires separate permission. Libraries of others inside the firmware keep their own licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
