@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Release tag (for example v0.1.0-connection-only)"
+        description: "Release tag (for example v0.1.1-connection-only)"
         required: true
-        default: "v0.1.0-connection-only"
+        default: "v0.1.1-connection-only"
         type: string
       prerelease:
         description: "Mark this release as a prerelease"
@@ -38,19 +38,16 @@ jobs:
       - name: Verify all published firmware checksums
         run: sha256sum --check SHA256SUMS
 
-      - name: Create GitHub release and attach firmware
+      - name: Prepare release metadata
+        id: release_meta
         env:
-          GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
           INPUT_TAG: ${{ inputs.release_tag }}
           INPUT_PRERELEASE: ${{ inputs.prerelease }}
           REF_NAME: ${{ github.ref_name }}
-          REPOSITORY: ${{ github.repository }}
-          COMMIT_SHA: ${{ github.sha }}
         shell: bash
         run: |
           set -euo pipefail
-
           if [[ "$EVENT_NAME" == "push" ]]; then
             release_tag="$REF_NAME"
             prerelease=false
@@ -61,45 +58,39 @@ jobs:
             release_tag="$INPUT_TAG"
             prerelease="$INPUT_PRERELEASE"
           fi
-
           if [[ ! "$release_tag" =~ ^v[0-9A-Za-z._-]+$ ]]; then
             echo "::error::Release tag must start with v and contain only letters, digits, dot, underscore, or hyphen."
             exit 1
           fi
+          echo "tag=$release_tag" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
 
-          if gh release view "$release_tag" --repo "$REPOSITORY" >/dev/null 2>&1; then
-            echo "::error::Release $release_tag already exists. Choose a new tag."
-            exit 1
-          fi
+      - name: Publish release with firmware files
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
+        with:
+          token: ${{ github.token }}
+          tag_name: ${{ steps.release_meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: CIC Wireless Gateway ${{ steps.release_meta.outputs.tag }}
+          prerelease: ${{ steps.release_meta.outputs.prerelease }}
+          draft: false
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          body: |
+            ## Firmware
 
-          cat > release-notes.md <<'EOF'
-          ## Firmware
+            This release contains connection-only firmware for two ESP32-S3 boards:
 
-          This release contains connection-only firmware for two ESP32-S3 boards:
+            - **Waveshare ESP32-S3 Zero (4 MB Flash, FH4R2 / 2 MB QSPI PSRAM)**
+            - **ESP32-S3 N16R8 (16 MB Flash / 8 MB PSRAM)**
 
-          - **Waveshare ESP32-S3 Zero (4 MB Flash, FH4R2 / 2 MB QSPI PSRAM)**
-          - **ESP32-S3 N16R8 (16 MB Flash / 8 MB PSRAM)**
+            Each board has an app-only image and a merged image. The app-only image is intended for application updates at offset 0x10000 and preserves existing NVS. The merged image is flashed at offset 0x0 and may erase saved settings and BLE bonds.
 
-          Each board has an app-only image and a merged image. The app-only image is intended for application updates at offset 0x10000 and preserves existing NVS. The merged image is flashed at offset 0x0 and may erase saved settings and BLE bonds.
+            The web pages provide connection diagnostics only; Web Telnet and Web FTP are disabled. BLE NUS console, BLE Telnet, and external FTP clients are available. This build contains no built-in CIC credentials and uses strict BLE pairing.
 
-          The web pages provide connection diagnostics only; Web Telnet and Web FTP are disabled. BLE NUS console, BLE Telnet, and external FTP clients are available. This build contains no built-in CIC credentials and uses strict BLE pairing.
-
-          Physical compatibility with Harman MMIS has not been confirmed. Check the downloaded files against SHA256SUMS in the repository before flashing.
-          EOF
-
-          release_args=(
-            "$release_tag"
-            --repo "$REPOSITORY"
-            --target "$COMMIT_SHA"
-            --title "CIC Wireless Gateway $release_tag"
-            --notes-file release-notes.md
+            Physical compatibility with Harman MMIS has not been confirmed. Check the downloaded files against SHA256SUMS in the repository before flashing.
+          files: |
             firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-app.bin
             firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-merged.bin
             firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-app.bin
             firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-merged.bin
-          )
-          if [[ "$prerelease" == "true" ]]; then
-            release_args+=(--prerelease)
-          fi
-
-          gh release create "${release_args[@]}"
