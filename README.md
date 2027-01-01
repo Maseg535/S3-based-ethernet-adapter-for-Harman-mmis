@@ -4,6 +4,18 @@
 
 This public repository contains firmware binaries and documentation only; it does not publish source code.
 
+## Latest release · v0.1.1 connection-only (prerelease)
+
+[Open release page and download counts](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/releases/tag/v0.1.1-connection-only)
+
+Choose **App-only** for an application update at offset 0x10000; it preserves NVS. Choose **Merged** for a clean install at offset 0x0; it can erase saved settings and BLE bonds.
+
+| Board | App-only | Merged |
+|---|---|---|
+| Waveshare ESP32-S3 Zero, 4 MB | [Download BIN](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/releases/download/v0.1.1-connection-only/cic-wireless-gateway-s3zero-app.bin) | [Download BIN](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/releases/download/v0.1.1-connection-only/cic-wireless-gateway-s3zero-merged.bin) |
+| ESP32-S3 N16R8, 16 MB | [Download BIN](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/releases/download/v0.1.1-connection-only/cic-wireless-gateway-n16r8-app.bin) | [Download BIN](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/releases/download/v0.1.1-connection-only/cic-wireless-gateway-n16r8-merged.bin) |
+
+
 ## Русский
 
 Экспериментальный USB Ethernet адаптер на ESP32-S3 с Wi-Fi и BLE управлением. **Проверено в машине:** более ранняя сборка этой прошивки на плате Waveshare ESP32-S3 Zero работала с BMW CIC High в E90 (профиль D-Link DUB-E100 B1, сеть по USB в обе стороны, вход в Telnet через BLE-консоль). **Именно опубликованная здесь сборка в машине ещё не проверялась**, как и остальные USB-профили, плата N16R8 и другие головные устройства Harman.
@@ -16,14 +28,14 @@ This public repository contains firmware binaries and documentation only; it doe
 - BLE pairing со строгой аутентификацией и физическим подтверждением через BOOT.
 - Локальные веб-страницы только для диагностики соединения: Overview, USB/Ethernet, Network, BLE и Connection events. Веб Telnet, веб FTP и веб-формы credentials/config в этой сборке отключены.
 - Telnet через BLE-консоль и FTP через внешнее приложение остаются доступными; веб-клиент FTP в этот вариант не входит.
-- Публичная сборка не содержит встроенных CIC credentials и отключённого BLE pairing.
+- Публичная сборка не содержит встроенных CIC credentials; включены строгая BLE-аутентификация и подтверждение через BOOT.
 
 ### Бинарники
 
 | Плата | App-only BIN | Размер | SHA-256 | Merged BIN | Размер | SHA-256 |
 |---|---|---:|---|---|---:|---|
-| Waveshare S3 Zero, 4 MB Flash / 2 MB Quad PSRAM | [Скачать](firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-app.bin) | 1,133,808 B | `2ff26b9ea0529b52951c136cb471d27341d275d546f6b3f2fd4d2682d8e3b1dc` | [Скачать](firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-merged.bin) | 1,199,344 B | `cbc11dab5b8ccd13ffb62b5448c6ef0e2d129ea4f08793b5dfa2c301a7e3add0` |
-| ESP32-S3 N16R8, 16 MB Flash / 8 MB Octal PSRAM | [Скачать](firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-app.bin) | 1,138,128 B | `c0ab7565bc5283d48b1fbb635d35d4124248c8f0c1cb40de97c8850700056d45` | [Скачать](firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-merged.bin) | 1,203,664 B | `6fc195e2c544df380677e5f1c3e36aee79cac46d69bf18b62c20c515ea3830a0` |
+| Waveshare S3 Zero, 4 MB Flash / 2 MB Quad PSRAM | [Скачать BIN](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/releases/download/v0.1.1-connection-only/cic-wireless-gateway-s3zero-app.bin) | 1,133,808 B | `2ff26b9ea0529b52951c136cb471d27341d275d546f6b3f2fd4d2682d8e3b1dc` | [Скачать BIN](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/releases/download/v0.1.1-connection-only/cic-wireless-gateway-s3zero-merged.bin) | 1,199,344 B | `cbc11dab5b8ccd13ffb62b5448c6ef0e2d129ea4f08793b5dfa2c301a7e3add0` |
+| ESP32-S3 N16R8, 16 MB Flash / 8 MB Octal PSRAM | [Скачать BIN](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/releases/download/v0.1.1-connection-only/cic-wireless-gateway-n16r8-app.bin) | 1,138,128 B | `c0ab7565bc5283d48b1fbb635d35d4124248c8f0c1cb40de97c8850700056d45` | [Скачать BIN](https://github.com/Maseg535/S3-based-ethernet-adapter-for-Harman-mmis/releases/download/v0.1.1-connection-only/cic-wireless-gateway-n16r8-merged.bin) | 1,203,664 B | `6fc195e2c544df380677e5f1c3e36aee79cac46d69bf18b62c20c515ea3830a0` |
 
 Все четыре файла собраны из source revision `34269d0` (private repository) и прошли SHA256-проверку в закрытой CI. CI проверяет воспроизводимую сборку и host-тесты, но не заменяет проверку в машине.
 
@@ -71,7 +83,7 @@ Experimental ESP32-S3 USB Ethernet adapter firmware with Wi-Fi and BLE control. 
 
 ### Firmware files
 
-The table above lists direct app-only and merged BIN downloads for Waveshare ESP32-S3 Zero and ESP32-S3 N16R8. All four were built from source revision `34269d0` (private repository). Our private CI passed host tests and all board/web-variant builds. This does not replace a test in a car.
+The latest release page links directly to the app-only and merged BIN downloads for Waveshare ESP32-S3 Zero and ESP32-S3 N16R8. GitHub shows download counts beside each release asset. All four were built from source revision `34269d0` (private repository). Our private CI passed host tests and all board/web-variant builds. This does not replace a test in a car.
 
 Verify downloads from the repository root:
 
