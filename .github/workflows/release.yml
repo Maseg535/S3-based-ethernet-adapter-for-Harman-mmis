@@ -1,43 +1,105 @@
-name: Publish one firmware release
+name: Publish firmware release
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag (for example v0.1.0-connection-only)"
+        required: true
+        default: "v0.1.0-connection-only"
+        type: string
+      prerelease:
+        description: "Mark this release as a prerelease"
+        required: true
+        default: true
+        type: boolean
 
 permissions:
   contents: write
 
+concurrency:
+  group: firmware-release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    name: Verify and publish firmware
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Verify published firmware checksums
-        run: sha256sum -c SHA256SUMS
-      - name: Create fixed release and upload fixed assets
+      - name: Check out release contents
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Verify all published firmware checksums
+        run: sha256sum --check SHA256SUMS
+
+      - name: Create GitHub release and attach firmware
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+          REF_NAME: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+        shell: bash
         run: |
-          cat > /tmp/release-notes.md <<'EOF'
-          Experimental connection-only firmware for ESP32-S3.
+          set -euo pipefail
 
-          - Waveshare S3 Zero: 4 MB Flash, 2 MB Quad PSRAM.
-          - ESP32-S3 N16R8: 16 MB Flash, 8 MB Octal PSRAM.
-          - App-only BIN: flash at offset 0x10000 to preserve existing NVS.
-          - Merged BIN: flash at offset 0x0; it may erase NVS and BLE bonds.
-          - The web UI contains connection diagnostics only. Web Telnet and Web FTP are disabled.
-          - BLE NUS console, BLE Telnet and external FTP clients remain available.
-          - No built-in CIC credentials; strict BLE pairing is enabled.
-          - Physical compatibility with Harman MMIS is not yet confirmed.
-          - Verify every asset against SHA256SUMS in the source repository.
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            release_tag="$REF_NAME"
+            prerelease=false
+            if [[ "$release_tag" == *-* ]]; then
+              prerelease=true
+            fi
+          else
+            release_tag="$INPUT_TAG"
+            prerelease="$INPUT_PRERELEASE"
+          fi
+
+          if [[ ! "$release_tag" =~ ^v[0-9A-Za-z._-]+$ ]]; then
+            echo "::error::Release tag must start with v and contain only letters, digits, dot, underscore, or hyphen."
+            exit 1
+          fi
+
+          if gh release view "$release_tag" --repo "$REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release $release_tag already exists. Choose a new tag."
+            exit 1
+          fi
+
+          cat > release-notes.md <<'EOF'
+          ## Firmware
+
+          This release contains connection-only firmware for two ESP32-S3 boards:
+
+          - **Waveshare ESP32-S3 Zero (4 MB Flash, FH4R2 / 2 MB QSPI PSRAM)**
+          - **ESP32-S3 N16R8 (16 MB Flash / 8 MB PSRAM)**
+
+          Each board has an app-only image and a merged image. The app-only image is intended for application updates at offset 0x10000 and preserves existing NVS. The merged image is flashed at offset 0x0 and may erase saved settings and BLE bonds.
+
+          The web pages provide connection diagnostics only; Web Telnet and Web FTP are disabled. BLE NUS console, BLE Telnet, and external FTP clients are available. This build contains no built-in CIC credentials and uses strict BLE pairing.
+
+          Physical compatibility with Harman MMIS has not been confirmed. Check the downloaded files against SHA256SUMS in the repository before flashing.
           EOF
-          gh release create v0.1.0-connection-only \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "v0.1.0 — Connection-only firmware" \
-            --prerelease \
-            --notes-file /tmp/release-notes.md \
-            firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-app.bin \
-            firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-merged.bin \
-            firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-app.bin \
+
+          release_args=(
+            "$release_tag"
+            --repo "$REPOSITORY"
+            --target "$COMMIT_SHA"
+            --title "CIC Wireless Gateway $release_tag"
+            --notes-file release-notes.md
+            firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-app.bin
+            firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-merged.bin
+            firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-app.bin
             firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-merged.bin
+          )
+          if [[ "$prerelease" == "true" ]]; then
+            release_args+=(--prerelease)
+          fi
+
+          gh release create "${release_args[@]}"
