@@ -1,0 +1,43 @@
+name: Publish one firmware release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify published firmware checksums
+        run: sha256sum -c SHA256SUMS
+      - name: Create fixed release and upload fixed assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > /tmp/release-notes.md <<'EOF'
+          Experimental connection-only firmware for ESP32-S3.
+
+          - Waveshare S3 Zero: 4 MB Flash, 2 MB Quad PSRAM.
+          - ESP32-S3 N16R8: 16 MB Flash, 8 MB Octal PSRAM.
+          - App-only BIN: flash at offset 0x10000 to preserve existing NVS.
+          - Merged BIN: flash at offset 0x0; it may erase NVS and BLE bonds.
+          - The web UI contains connection diagnostics only. Web Telnet and Web FTP are disabled.
+          - BLE NUS console, BLE Telnet and external FTP clients remain available.
+          - No built-in CIC credentials; strict BLE pairing is enabled.
+          - Physical compatibility with Harman MMIS is not yet confirmed.
+          - Verify every asset against SHA256SUMS in the source repository.
+          EOF
+          gh release create v0.1.0-connection-only \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "v0.1.0 — Connection-only firmware" \
+            --prerelease \
+            --notes-file /tmp/release-notes.md \
+            firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-app.bin \
+            firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-merged.bin \
+            firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-app.bin \
+            firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-merged.bin
