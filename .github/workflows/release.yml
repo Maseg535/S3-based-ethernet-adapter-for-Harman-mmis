@@ -65,6 +65,26 @@ jobs:
           echo "tag=$release_tag" >> "$GITHUB_OUTPUT"
           echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
 
+      - name: Prepare uniquely named board images
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          cp firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-app.bin release-assets/cic-wireless-gateway-s3zero-app.bin
+          cp firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-merged.bin release-assets/cic-wireless-gateway-s3zero-merged.bin
+          cp firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-app.bin release-assets/cic-wireless-gateway-n16r8-app.bin
+          cp firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-merged.bin release-assets/cic-wireless-gateway-n16r8-merged.bin
+
+      - name: Remove ambiguous assets from an earlier attempt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release_meta.outputs.tag }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          for asset in cic-wireless-gateway-connection-only-app.bin cic-wireless-gateway-connection-only-merged.bin; do
+            gh release delete-asset "$RELEASE_TAG" "$asset" --repo "$REPOSITORY" --yes || true
+          done
+
       - name: Publish release with firmware files
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
         with:
@@ -84,13 +104,13 @@ jobs:
             - **Waveshare ESP32-S3 Zero (4 MB Flash, FH4R2 / 2 MB QSPI PSRAM)**
             - **ESP32-S3 N16R8 (16 MB Flash / 8 MB PSRAM)**
 
-            Each board has an app-only image and a merged image. The app-only image is intended for application updates at offset 0x10000 and preserves existing NVS. The merged image is flashed at offset 0x0 and may erase saved settings and BLE bonds.
+            Assets are named by board and image type. The app-only image is intended for application updates at offset 0x10000 and preserves existing NVS. The merged image is flashed at offset 0x0 and may erase saved settings and BLE bonds.
 
             The web pages provide connection diagnostics only; Web Telnet and Web FTP are disabled. BLE NUS console, BLE Telnet, and external FTP clients are available. This build contains no built-in CIC credentials and uses strict BLE pairing.
 
-            Physical compatibility with Harman MMIS has not been confirmed. Check the downloaded files against SHA256SUMS in the repository before flashing.
+            Physical compatibility with Harman MMIS has not been confirmed. Check downloaded files against SHA256SUMS in the repository before flashing.
           files: |
-            firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-app.bin
-            firmware/waveshare-s3-zero-4mb/cic-wireless-gateway-connection-only-merged.bin
-            firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-app.bin
-            firmware/esp32s3-n16r8/cic-wireless-gateway-connection-only-merged.bin
+            release-assets/cic-wireless-gateway-s3zero-app.bin
+            release-assets/cic-wireless-gateway-s3zero-merged.bin
+            release-assets/cic-wireless-gateway-n16r8-app.bin
+            release-assets/cic-wireless-gateway-n16r8-merged.bin
